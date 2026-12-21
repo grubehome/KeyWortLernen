@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">Applied AI Agentic Glossar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root {
+            --md-sys-color-primary: #282a2c;
+            --md-sys-color-on-primary: #ffffff;
+            --md-sys-color-surface: #f8f9fa;
+            --md-sys-color-surface-container: #eeeeee;
+            --md-sys-color-on-surface: #1c1b1f;
+            --md-sys-color-on-surface-variant: #49454f;
+            --md-sys-color-outline: #79747e;
+            --md-sys-color-secondary-container: #e8def8;
+            --md-sys-color-on-secondary-container: #1d192b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        header h5 {
+            font-size: 18px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filename-badge {
+            font-size: 13px;
+            font-weight: 500;
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 6px 14px;
+            border-radius: 16px;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 320px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 64px);
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 320px;
+            background-color: #ffffff;
+            border-right: 1px solid var(--md-sys-color-surface-container);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .search-wrapper {
+            padding: 16px;
+            position: relative;
+            border-bottom: 1px solid var(--md-sys-color-surface-container);
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 28px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--md-sys-color-outline);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 1px solid var(--md-sys-color-outline);
+            border-radius: 28px;
+            font-size: 14px;
+            outline: none;
+            background-color: var(--md-sys-color-surface);
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--md-sys-color-primary);
+            background-color: #ffffff;
+        }
+
+        .term-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 16px;
+        }
+
+        .term-item {
+            padding: 12px 16px;
+            margin-bottom: 6px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .term-item:hover {
+            background-color: var(--md-sys-color-surface-container);
+        }
+
+        .term-item.active {
+            background-color: var(--md-sys-color-secondary-container);
+        }
+
+        .term-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--md-sys-color-on-surface);
+        }
+
+        .term-subtext {
+            font-size: 12px;
+            color: var(--md-sys-color-on-surface-variant);
+            opacity: 0.8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .term-item.active .term-title {
+            color: var(--md-sys-color-on-secondary-container);
+        }
+
+        .term-item.active .term-subtext {
+            color: var(--md-sys-color-on-secondary-container);
+            opacity: 0.9;
+        }
+
+        .detail-view {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            background-color: var(--md-sys-color-surface);
+            gap: 20px;
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--md-sys-color-outline);
+            background-color: #ffffff;
+            border-radius: 24px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 120px;
+            flex-shrink: 0;
+        }
+
+        .drop-zone:hover, .drop-zone.dragover {
+            background-color: var(--md-sys-color-surface-container);
+            border-color: var(--md-sys-color-primary);
+        }
+
+        .drop-zone i {
+            font-size: 36px;
+            color: var(--md-sys-color-outline);
+        }
+
+        .drop-zone p {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .card {
+            background-color: #ffffff;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid var(--md-sys-color-surface-container);
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .detail-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--md-sys-color-on-surface);
+        }
+
+        .content-text {
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .content-text p {
+            margin-bottom: 12px;
+        }
+
+        .content-text ul {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .content-text li {
+            margin-bottom: 4px;
+        }
+
+        .content-text code {
+            font-family: monospace;
+            background-color: var(--md-sys-color-surface-container);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        /* Link Styling */
+        .content-text a {
+            color: #1a73e8;
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 1px solid transparent;
+            transition: border-bottom 0.2s;
+        }
+        .content-text a:hover {
+            border-bottom: 1px solid #1a73e8;
+        }
+
+        .internal-tag-link {
+            color: #1a73e8;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h5><i class="material-icons-round">auto_awesome</i> Applied AI Agentic Glossar</h5>
+        <div id="filename-display" class="filename-badge" style="display: none;">
+            <i class="material-icons-round" style="font-size: 16px;">description</i>
+            <span id="filename-text">Keine Datei geladen</span>
+        </div>
+    </header>
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="search-wrapper">
+                <i class="material-icons-round">search</i>
+                <input type="text" class="search-input" id="search-input" placeholder="Begriffe suchen..." disabled>
+            </div>
+            <div class="term-list" id="term-list">
+                <!-- Keywords werden nach dem Droppen geladen -->
+            </div>
+        </div>
+        <div class="detail-view">
+            <div class="drop-zone" id="drop-zone">
+                <i class="material-icons-round">cloud_upload</i>
+                <p>Ziehen Sie Ihre Glossar JSON-Datei hierher oder klicken Sie zum Auswählen</p>
+                <input type="file" id="file-input" accept=".json" style="display: none;">
+            </div>
+
+            <div class="card" id="detail-card">
+                <div class="detail-title" id="detail-title">Willkommen</div>
+                <div class="content-text" id="detail-description">Bitte laden Sie eine JSON-Datei hoch oder wählen Sie links einen Begriff.</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let glossarData = {};
+        const searchInput = document.getElementById('search-input');
+        const termList = document.getElementById('term-list');
+        const detailCard = document.getElementById('detail-card');
+        const detailTitle = document.getElementById('detail-title');
+        const detailDescription = document.getElementById('detail-description');
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const filenameDisplay = document.getElementById('filename-display');
+        const filenameText = document.getElementById('filename-text');
+        const pageTitle = document.getElementById('page-title');
+
+        function loadFromStorage() {
+            const savedData = localStorage.getItem('last_glossar_json');
+            const savedFilename = localStorage.getItem('last_glossar_filename') || 'glossar.json';
+            if (savedData) {
+                try {
+                    glossarData = JSON.parse(savedData);
+                    initGlossarUI(savedFilename);
+                } catch (e) {
+                    console.error("Fehler beim Laden des gecachten Glossars:", e);
+                }
+            }
+        }
+
+        function initGlossarUI(filename) {
+            searchInput.disabled = false;
+            detailCard.style.display = 'block';
+            if (filename) {
+                pageTitle.textContent = "Applied AI Agentic Glossar - " + filename;
+                filenameText.textContent = filename;
+                filenameDisplay.style.display = 'flex';
+            }
+            renderList();
+        }
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) handleFile(file);
+        });
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        });
+
+        function handleFile(file) {
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                try {
+                    const rawResult = evt.target.result;
+                    glossarData = JSON.parse(rawResult);
+                    localStorage.setItem('last_glossar_json', rawResult);
+                    localStorage.setItem('last_glossar_filename', file.name);
+                    initGlossarUI(file.name);
+                } catch (err) {
+                    alert("Fehler beim Parsen der JSON-Datei.");
+                    console.error(err);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function selectTerm(term) {
+            const items = document.querySelectorAll('.term-item');
+            let targetElement = null;
+            items.forEach(el => {
+                if (el.dataset.term === term) {
+                    el.classList.add('active');
+                    targetElement = el;
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+            detailTitle.textContent = term;
+            detailDescription.innerHTML = formatMarkdown(glossarData[term] || '');
+            bindActionListeners();
+            if (targetElement) {
+                targetElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function renderList(filter = '') {
+            termList.innerHTML = '';
+            const query = filter.toLowerCase();
+            Object.keys(glossarData).forEach(term => {
+                if (term.toLowerCase().includes(query)) {
+                    const div = document.createElement('div');
+                    div.className = 'term-item';
+                    div.dataset.term = term;
+                    const titleSpan = document.createElement('span');
+                    titleSpan.className = 'term-title';
+                    titleSpan.textContent = term;
+                    const subtextSpan = document.createElement('span');
+                    subtextSpan.className = 'term-subtext';
+                    subtextSpan.textContent = getPlainTextPreview(glossarData[term]);
+                    div.appendChild(titleSpan);
+                    div.appendChild(subtextSpan);
+                    div.onclick = () => selectTerm(term);
+                    termList.appendChild(div);
+                }
+            });
+        }
+
+        function getPlainTextPreview(text) {
+            if (!text) return "";
+            return text.replace(/\*\*/g, "").replace(/\*/g, "").replace(/`/g, "").substring(0, 60) + "...";
+        }
+
+        function formatMarkdown(text) {
+            if (!text) return "";
+            let lines = text.split('\n');
+            let htmlResult = [];
+            let inList = false;
+            lines.forEach(line => {
+                let trimmed = line.trim();
+                if (trimmed.startsWith('* ') || trimmed.startsWith('- ')) {
+                    if (!inList) {
+                        htmlResult.push('<ul>');
+                        inList = true;
+                    }
+                    htmlResult.push('<li>' + inlineMarkdown(trimmed.substring(2)) + '</li>');
+                } else {
+                    if (inList) {
+                        htmlResult.push('</ul>');
+                        inList = false;
+                    }
+                    if (trimmed.length > 0) {
+                        htmlResult.push('<p>' + inlineMarkdown(line) + '</p>');
+                    }
+                }
+            });
+            if (inList) htmlResult.push('</ul>');
+            return htmlResult.join('');
+        }
+
+        function inlineMarkdown(text) {
+            let result = text;
+            // Ersetzt Markdown-Links durch externe Links mit target="_blank"
+            result = result.replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+            result = result.replace(/`([^`]+)`/g, '<code>$1</code>');
+            result = result.replace(/\*\*([^\*]+)\*\*/g, '<strong>$1</strong>');
+            result = result.replace(/\*([^\*]+)\*/g, '<em>$1</em>');
+            // Interne Hashtag-Links zu spans umbauen
+            result = result.replace(/#([a-zA-Z0-9\-]+)/g, '<span class="internal-tag-link" data-target="$1">#$1</span>');
+            return result;
+        }
+
+        function bindActionListeners() {
+            document.querySelectorAll('.internal-tag-link').forEach(el => {
+                el.onclick = (e) => {
+                    e.preventDefault();
+                    const target = el.getAttribute('data-target');
+                    // Finde passenden Key im Glossar (Case-insensitive Vergleich)
+                    const matchingKey = Object.keys(glossarData).find(k => k.toLowerCase() === target.toLowerCase());
+                    if (matchingKey) {
+                        selectTerm(matchingKey);
+                    }
+                };
+            });
+            // Verhindere, dass externe Links im IFrame scheitern
+            document.querySelectorAll('.content-text a').forEach(el => {
+                el.setAttribute('target', '_blank');
+            });
+        }
+
+        searchInput.addEventListener('input', e => renderList(e.target.value));
+        window.onload = loadFromStorage;
+    </script>
+</body>
+</html>

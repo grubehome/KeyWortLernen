@@ -1,0 +1,14 @@
+Erstelle bzw. erweitere ein Glossar als valides JSON-Objekt ({"Fachbegriff": "Markdown-Text"}) für das Thema AI
+Halte dich bei jedem Eintrag strikt an folgende Formatierungs- und Inhaltsregeln:
+• Sprache & Stil: Präzise, praxisnahe Erklärung auf Deutsch.
+• Markdown-Formatierung:
+	• Fettdruck (**text**) für den Hauptbegriff und wichtige Hervorhebungen.
+	• Kursivschrift (*text*) für englische Originalbegriffe oder Einleitungen.
+	• Echte Listenpunkte (- ...) für Eigenschaften, Schritte oder Vor-/Nachteile.
+	• Inline-Code (`code`) für Parameter, Funktionen oder Werte.
+	• Saubere Absatzumbrüche (\n\n) zwischen Einleitung, Liste und Codebeispiel.
+• Verlinkung:
+	• Verknüpfe verwandte Fachbegriffe im Text über #Begriff-Mit-Bindestrich (z. B. #RAG, #Structured-Outputs).
+	• Füge bei Standards, Papers oder Frameworks passende externe https://...-Links in Klammern ein.
+• Codebeispiel: Schließe jeden Eintrag mit einem kurzen, praxisnahen Python-Beispiel in einem Fenced Code-Block (python ... ) ab.
+• Ausgabe: Liefere das Ergebnis als herunterladbare .json-Datei (UTF-8, indent=2).

@@ -1,0 +1,9 @@
+{
+  "Full_Fine_Tuning": "Trainiert alle Gewichte des gesamten Basismodells über Backpropagation neu. Erfordert extrem viel Grafikspeicher (VRAM) für Gewichte, Gradienten und Optimizer-Zustände und erzeugt pro Anwendungsfall eine komplette, gigantische Modellkopie.",
+  "PEFT": "Parameter-Efficient Fine-Tuning ist der Oberbegriff für Verfahren, bei denen das Basismodell vollständig eingefroren bleibt und nur ein winziger Bruchteil (< 1 %) neuer Parameter trainiert wird, was Speicher spart und modulare Anpassungen ermöglicht.",
+  "LoRA": "Low-Rank Adaptation hängt an eingefrorene Gewichtsmatrizen (W) zwei schmale, trainierbare Adapter-Matrizen (A und B) mit niedrigem Rang (r). Reduziert die trainierbaren Parameter um ein Vielfaches und erzeugt wenige Megabyte kleine, modellspezifische Adapter-Dateien.",
+  "LoRA_Merging": "Der optionale Schritt nach dem Training, bei dem die trainierten LoRA-Matrizen (B·A) einmalig fest in die ursprüngliche Gewichtsmatrix (W) eingerechnet werden, sodass bei der Inferenz keinerlei zusätzliche Laufzeitkosten entstehen.",
+  "QLoRA": "Kombiniert LoRA mit einer 4-Bit-Quantisierung (meist NF4) des eingefrorenen Basismodells, während die Adapter-Matrizen weiterhin in hoher Präzision (bfloat16) trainiert werden. Senkt den VRAM-Bedarf drastisch und macht große Modelle auf einer einzelnen GPU trainierbar.",
+  "DPO": "Direct Preference Optimization verändert die Lernlogik statt der Speicherarchitektur: Das Modell lernt aus Tripeln (Anfrage, bevorzugte Antwort, abgelehnte Antwort) statt aus Einzelbeispielen und eignet sich ideal für graduelle Nuancen wie Tonalität oder Gesprächsführung.",
+  "Pragmatische_Empfehlung": "Für die meisten Applied-AI-Szenarien (Stilbindung, feste Ausgabeformate) auf Einzel-GPUs ist QLoRA mit Supervised Fine-Tuning der optimale Startpunkt, bei Bedarf ergänzt durch nachgeschaltetes DPO für den Feinschliff."
+}
