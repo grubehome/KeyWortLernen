@@ -3,10 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="page-title">Simple Json-Datei Glossar. Einfach und übersichtlich. Lass dir von ChatGpt,Gemini usw. ein Json File als Glossar generieren und ziehe es hier rein.</title>
-    <meta name="description" content="Ein einfaches Glossar basierend auf einer JSON-Datei.">
-    <meta name="keywords" content="Glossar, JSON, Einfach, Deutsch">    
-    <meta name="author" content="Andreas Grube">
+    <title id="page-title">JSON Glossar Web-App</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
     <style>
@@ -20,6 +17,7 @@
             --md-sys-color-outline: #79747e;
             --md-sys-color-secondary-container: #e8def8;
             --md-sys-color-on-secondary-container: #1d192b;
+            --drawer-width: 320px;
         }
 
         * {
@@ -35,458 +33,942 @@
             display: flex;
             flex-direction: column;
             height: 100vh;
+            height: 100dvh;
             overflow: hidden;
         }
 
         header {
             background-color: var(--md-sys-color-primary);
             color: var(--md-sys-color-on-primary);
-            padding: 12px 24px;
+            padding: 12px 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             height: 64px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             z-index: 10;
+            position: relative;
+            gap: 8px;
         }
 
-        header h5 {
-            font-size: 18px;
-            font-weight: 500;
+        .header-left {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
+            min-width: 0;
         }
 
-        .filename-badge {
-            font-size: 13px;
-            font-weight: 500;
-            background-color: rgba(255, 255, 255, 0.15);
-            padding: 6px 14px;
-            border-radius: 16px;
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            max-width: 320px;
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            white-space: nowrap;
+        }
+
+        #menu-toggle {
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-primary);
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+            flex-shrink: 0;
+        }
+
+        #menu-toggle:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .header-actions {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
+            flex-shrink: 0;
         }
 
         .main-container {
             display: flex;
             flex: 1;
             height: calc(100vh - 64px);
+            position: relative;
             overflow: hidden;
         }
 
-        .sidebar {
-            width: 320px;
+        aside {
+            width: var(--drawer-width);
             background-color: #ffffff;
             border-right: 1px solid var(--md-sys-color-surface-container);
             display: flex;
             flex-direction: column;
-            height: 100%;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 5;
         }
 
-        .search-wrapper {
-            padding: 16px;
+        .drawer-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 4;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .drawer-overlay.active {
+            display: block;
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        main {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            background-color: var(--md-sys-color-surface);
             position: relative;
+        }
+
+        .sidebar-header {
+            padding: 16px;
             border-bottom: 1px solid var(--md-sys-color-surface-container);
         }
 
-        .search-wrapper i {
-            position: absolute;
-            left: 28px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--md-sys-color-outline);
-        }
-
-        .search-input {
-            width: 100%;
-            padding: 12px 16px 12px 44px;
-            border: 1px solid var(--md-sys-color-outline);
-            border-radius: 28px;
-            font-size: 14px;
-            outline: none;
-            background-color: var(--md-sys-color-surface);
-            transition: border-color 0.2s;
-        }
-
-        .search-input:focus {
-            border-color: var(--md-sys-color-primary);
-            background-color: #ffffff;
-        }
-
-        .term-list {
-            flex: 1;
-            overflow-y: auto;
-            padding: 8px 16px;
-        }
-
-        .term-item {
-            padding: 12px 16px;
-            margin-bottom: 6px;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: background-color 0.2s;
+        .search-container {
+            position: relative;
             display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .term-item:hover {
-            background-color: var(--md-sys-color-surface-container);
-        }
-
-        .term-item.active {
-            background-color: var(--md-sys-color-secondary-container);
-        }
-
-        .term-title {
-            font-weight: 600;
-            font-size: 14px;
-            color: var(--md-sys-color-on-surface);
-        }
-
-        .term-subtext {
-            font-size: 12px;
-            color: var(--md-sys-color-on-surface-variant);
-            opacity: 0.8;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .term-item.active .term-title {
-            color: var(--md-sys-color-on-secondary-container);
-        }
-
-        .term-item.active .term-subtext {
-            color: var(--md-sys-color-on-secondary-container);
-            opacity: 0.9;
-        }
-
-        .detail-view {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            padding: 24px;
-            overflow-y: auto;
-            background-color: var(--md-sys-color-surface);
-            gap: 20px;
-        }
-
-        .drop-zone {
-            border: 2px dashed var(--md-sys-color-outline);
-            background-color: #ffffff;
-            border-radius: 24px;
-            padding: 24px;
-            text-align: center;
-            cursor: pointer;
-            transition: background-color 0.2s, border-color 0.2s;
-            display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
-            min-height: 120px;
-            flex-shrink: 0;
         }
 
-        .drop-zone:hover, .drop-zone.dragover {
-            background-color: var(--md-sys-color-surface-container);
-            border-color: var(--md-sys-color-primary);
-        }
-
-        .drop-zone i {
-            font-size: 36px;
-            color: var(--md-sys-color-outline);
-        }
-
-        .drop-zone p {
-            font-size: 14px;
-            font-weight: 500;
+        .search-container span {
+            position: absolute;
+            left: 12px;
             color: var(--md-sys-color-on-surface-variant);
         }
 
-        .card {
-            background-color: #ffffff;
-            border-radius: 24px;
-            padding: 24px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
-            border: 1px solid var(--md-sys-color-surface-container);
-            display: none;
-            flex: 1;
-            overflow-y: auto;
+        .search-container input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border: 1px solid var(--md-sys-color-outline);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            background-color: var(--md-sys-color-surface);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        .detail-title {
-            font-size: 28px;
+        .search-container input:focus {
+            border-color: var(--md-sys-color-primary);
+            box-shadow: 0 0 0 2px var(--md-sys-color-secondary-container);
+        }
+
+        #list-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 0;
+        }
+
+        .list-item {
+            padding: 12px 24px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--md-sys-color-on-surface-variant);
+            transition: background-color 0.2s, color 0.2s;
+            border-radius: 0 24px 24px 0;
+            margin-right: 8px;
+        }
+
+        .list-item:hover {
+            background-color: var(--md-sys-color-surface-container);
+        }
+
+        .list-item.active {
+            background-color: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
             font-weight: 600;
-            margin-bottom: 16px;
+        }
+
+        .content-card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            max-width: 800px;
+            margin: 0 auto;
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-header {
+            border-bottom: 1px solid var(--md-sys-color-surface-container);
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+
+        .content-title {
+            font-size: 28px;
+            font-weight: 700;
             color: var(--md-sys-color-on-surface);
+            margin-bottom: 8px;
         }
 
         .content-text {
             font-size: 16px;
             line-height: 1.6;
             color: var(--md-sys-color-on-surface-variant);
+            flex: 1;
         }
 
         .content-text p {
-            margin-bottom: 12px;
+            margin-bottom: 16px;
         }
 
-        .content-text ul {
-            margin-left: 20px;
-            margin-bottom: 12px;
+        .content-text ul, .content-text ol {
+            margin-left: 24px;
+            margin-bottom: 16px;
         }
 
         .content-text li {
-            margin-bottom: 4px;
+            margin-bottom: 8px;
+        }
+
+        .content-text a {
+            color: #6200ee;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .content-text a:hover {
+            text-decoration: underline;
         }
 
         .content-text code {
-            font-family: monospace;
             background-color: var(--md-sys-color-surface-container);
             padding: 2px 6px;
             border-radius: 4px;
+            font-family: monospace;
             font-size: 14px;
         }
 
-        /* Link Styling */
-        .content-text a {
-            color: #1a73e8;
-            text-decoration: none;
+        .internal-tag-link {
+            color: #018786;
+            cursor: pointer;
             font-weight: 500;
-            border-bottom: 1px solid transparent;
-            transition: border-bottom 0.2s;
-        }
-        .content-text a:hover {
-            border-bottom: 1px solid #1a73e8;
+            border-bottom: 1px dashed #018786;
+            transition: opacity 0.2s;
         }
 
-        .internal-tag-link {
-            color: #1a73e8;
-            font-weight: 600;
+        .internal-tag-link:hover {
+            opacity: 0.8;
+        }
+
+        .header-upload-btn-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .header-upload-btn-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
             cursor: pointer;
-            text-decoration: underline;
+        }
+
+        .dropzone-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 24px;
+        }
+
+        .dropzone-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .dropzone {
+            border: 2px dashed var(--md-sys-color-outline);
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            background-color: #ffffff;
+            transition: background-color 0.2s, border-color 0.2s;
+            width: 100%;
+        }
+
+        .dropzone-wrapper:hover .dropzone {
+            background-color: var(--md-sys-color-surface-container);
+        }
+
+        .dropzone.dragover {
+            background-color: var(--md-sys-color-secondary-container);
+            border-color: var(--md-sys-color-primary);
+        }
+
+        .dropzone span {
+            font-size: 48px;
+            color: var(--md-sys-color-outline);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .dropzone p {
+            font-size: 14px;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .action-button {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-decoration: none;
+        }
+
+        .action-button:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .paste-area-wrapper {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border: 1px solid var(--md-sys-color-outline);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+            position: relative;
+        }
+
+        .paste-area-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .paste-area-wrapper h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--md-sys-color-on-surface);
+        }
+
+        .help-btn {
+            background: none;
+            border: none;
+            color: #018786;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .help-btn:hover {
+            background-color: var(--md-sys-color-surface-container);
+        }
+
+        .paste-textarea {
+            width: 100%;
+            height: 120px;
+            border: 1px solid var(--md-sys-color-outline);
+            border-radius: 8px;
+            padding: 8px;
+            font-family: monospace;
+            font-size: 13px;
+            resize: none;
+            outline: none;
+        }
+
+        .paste-textarea:focus {
+            border-color: var(--md-sys-color-primary);
+        }
+
+        .paste-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .paste-submit-btn {
+            background-color: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: opacity 0.2s;
+            flex: 1;
+        }
+
+        .paste-clipboard-btn {
+            background-color: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+            border: 1px solid var(--md-sys-color-outline);
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: opacity 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .paste-submit-btn:hover,
+        .paste-clipboard-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: white;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            max-height: 90vh;
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--md-sys-color-surface-container);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .modal-close-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--md-sys-color-outline);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            border-radius: 50%;
+        }
+
+        .modal-close-btn:hover {
+            background-color: var(--md-sys-color-surface-container);
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--md-sys-color-on-surface);
+        }
+
+        .prompt-box {
+            background-color: var(--md-sys-color-surface);
+            border: 1px solid var(--md-sys-color-outline);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: inherit;
+            font-size: 13px;
+            white-space: pre-wrap;
+            margin-bottom: 16px;
+            user-select: all;
+        }
+
+        .modal-actions {
+            padding: 12px 20px;
+            border-top: 1px solid var(--md-sys-color-surface-container);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+        }
+
+        .modal-btn-primary {
+            background-color: var(--md-sys-color-primary);
+            color: white;
+        }
+
+        .modal-btn-secondary {
+            background-color: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+            border: 1px solid var(--md-sys-color-outline);
+        }
+
+        @media (max-width: 768px) {
+            #menu-toggle {
+                display: flex;
+            }
+
+            aside {
+                position: absolute;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                transform: translateX(-100%);
+                box-shadow: 4px 0 12px rgba(0,0,0,0.15);
+            }
+
+            aside.open {
+                transform: translateX(0);
+            }
+
+            main {
+                padding: 16px;
+            }
+
+            .content-card {
+                padding: 20px;
+            }
+
+            .content-title {
+                font-size: 22px;
+            }
+
+            .action-button span:not(.material-icons-round) {
+                display: none;
+            }
         }
     </style>
 </head>
 <body>
+
     <header>
-        <h5><i class="material-icons-round">auto_awesome</i> Applied AI Agentic Glossar</h5>
-        <div id="filename-display" class="filename-badge" style="display: none;">
-            <i class="material-icons-round" style="font-size: 16px;">description</i>
-            <span id="filename-text">Keine Datei geladen</span>
+        <div class="header-left">
+            <button id="menu-toggle" aria-label="Navigation öffnen">
+                <span class="material-icons-round">menu</span>
+            </button>
+            <h1 class="header-title" id="header-glossar-title">Glossar App</h1>
+        </div>
+        <div class="header-actions">
+            <div class="header-upload-btn-wrapper">
+                <button class="action-button">
+                    <span class="material-icons-round">file_upload</span>
+                    <span>Datei laden</span>
+                </button>
+                <input type="file" id="headerJsonFileInput" accept=".json">
+            </div>
+            <button id="takeawayBtn" class="action-button" style="background-color: #018786; border-color: #018786;">
+                <span class="material-icons-round">download</span>
+                <span>Takeaway</span>
+            </button>
         </div>
     </header>
+
     <div class="main-container">
-        <div class="sidebar">
-            <div class="search-wrapper">
-                <i class="material-icons-round">search</i>
-                <input type="text" class="search-input" id="search-input" placeholder="Begriffe suchen..." disabled>
+        <div class="drawer-overlay" id="drawer-backdrop"></div>
+        <aside id="sidebar">
+            <div class="sidebar-header">
+                <div class="search-container">
+                    <span class="material-icons-round">search</span>
+                    <input type="text" id="searchInput" placeholder="Suchen...">
+                </div>
             </div>
-            <div class="term-list" id="term-list">
-                <!-- Keywords werden nach dem Droppen geladen -->
-            </div>
-        </div>
-        <div class="detail-view">
-            <div class="drop-zone" id="drop-zone">
-                <i class="material-icons-round">cloud_upload</i>
-                <p>Ziehen Sie Ihre Glossar JSON-Datei hierher oder klicken Sie zum Auswählen</p>
-                <input type="file" id="file-input" accept=".json" style="display: none;">
+            <div id="list-container"></div>
+        </aside>
+
+        <main>
+            <div id="welcome-screen" class="content-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+                <div class="dropzone-wrapper">
+                    <input type="file" id="jsonFileInput" accept=".json">
+                    <div class="dropzone" id="dropzone">
+                        <span class="material-icons-round">cloud_upload</span>
+                        <p><strong>JSON Glossar-Datei hierher ziehen</strong></p>
+                        <p style="font-size: 12px; margin-top: 4px; color: var(--md-sys-color-outline);">oder hier klicken zum Auswählen</p>
+                    </div>
+                </div>
+
+                <div class="paste-area-wrapper">
+                    <div class="paste-area-header">
+                        <h3>Alternativ: JSON hier einfügen</h3>
+                        <button class="help-btn" id="helpBtn" title="Hilfe-Prompt anzeigen">
+                            <span class="material-icons-round">help_outline</span>
+                        </button>
+                    </div>
+                    <textarea class="paste-textarea" id="pasteTextarea" placeholder='{
+  "Begriff": "Erklärung"
+}'></textarea>
+                    <div class="paste-actions">
+                        <button class="paste-clipboard-btn" id="pasteClipboardBtn">
+                            <span class="material-icons-round">content_paste</span>
+                            <span>Aus Zwischenablage einfügen</span>
+                        </button>
+                        <button class="paste-submit-btn" id="pasteSubmitBtn">Daten laden</button>
+                    </div>
+                </div>
+
+                <h2 style="margin-top: 24px; margin-bottom: 12px;">Willkommen bei Ihrem Glossar</h2>
+                <p style="color: var(--md-sys-color-on-surface-variant); max-width: 500px;">
+                    Laden Sie eine JSON-Datei hoch oder nutzen Sie die Copy-Paste-Eingabe, um Ihre Begriffe interaktiv zu durchsuchen.
+                </p>
             </div>
 
-            <div class="card" id="detail-card">
-                <div class="detail-title" id="detail-title">Willkommen</div>
-                <div class="content-text" id="detail-description">Bitte laden Sie eine JSON-Datei hoch oder wählen Sie links einen Begriff.</div>
+            <div id="content-viewer" class="content-card" style="display: none;">
+                <div class="content-header">
+                    <h2 class="content-title" id="term-title">Begriff</h2>
+                </div>
+                <div class="content-text" id="term-definition">
+                    Wählen Sie einen Begriff aus der Liste links aus, um die Erklärung anzuzeigen.
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal für KI Prompts -->
+    <div class="modal-overlay" id="helpModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Glossar Prompt-Template</h3>
+                <button class="modal-close-btn" id="closeModalBtn">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 12px;">Nutzen Sie dieses optimierte Prompt, um hochwertige Glossare durch Large Language Models (z.B. ChatGPT, Claude oder Gemini) generieren zu lassen:</p>
+                <div class="prompt-box" id="promptTemplate">Erstelle ein Glossar zum Thema [THEMA] als valides JSON-Objekt.
+
+Regeln:
+1. Jedes Schlüssel-Wert-Paar besteht aus dem "Begriff" (Key) und der "Beschreibung" (Value).
+2. Formatiere Beschreibungen ansprechend mit Markdown (z.B. **Fett**, *Kursiv*, `- Listenpunkte`).
+3. Verwende Querverweise auf andere Begriffe im Glossar mithilfe von Hashtags (z.B. "Siehe auch #Querverweis").
+4. Gib NUR das reine JSON-Objekt ohne Markdown-Code-Blöcke (wie ```json) aus.
+
+Beispiel:
+{
+  "Künstliche Intelligenz": "Ein Teilgebiet der Informatik... Siehe auch #Machine Learning.",
+  "Machine Learning": "Ein Verfahren zur..."
+}</div>
+                <p style="font-size: 12px; color: var(--md-sys-color-on-surface-variant);">Tipp: Sie können auf das Textfeld oben klicken, um den gesamten Text schnell zu kopieren.</p>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-secondary" id="copyModalBtn">
+                    <span style="display: inline-flex; align-items: center; gap: 4px;">
+                        <span class="material-icons-round" style="font-size: 18px;">content_copy</span>
+                        <span>Prompt kopieren</span>
+                    </span>
+                </button>
+                <button class="modal-btn modal-btn-primary" id="closeModalBtnSecondary">Schließen</button>
             </div>
         </div>
     </div>
-    <script>
-        let glossarData = {};
-        const searchInput = document.getElementById('search-input');
-        const termList = document.getElementById('term-list');
-        const detailCard = document.getElementById('detail-card');
-        const detailTitle = document.getElementById('detail-title');
-        const detailDescription = document.getElementById('detail-description');
-        const dropZone = document.getElementById('drop-zone');
-        const fileInput = document.getElementById('file-input');
-        const filenameDisplay = document.getElementById('filename-display');
-        const filenameText = document.getElementById('filename-text');
-        const pageTitle = document.getElementById('page-title');
 
-        function loadFromStorage() {
-            const savedData = localStorage.getItem('last_glossar_json');
-            const savedFilename = localStorage.getItem('last_glossar_filename') || 'glossar.json';
+    <script>
+        let glossaryData = {};
+        let currentGlossaryTitle = "Glossar App";
+
+        // DOM Elements
+        const sidebar = document.getElementById('sidebar');
+        const drawerBackdrop = document.getElementById('drawer-backdrop');
+        const menuToggle = document.getElementById('menu-toggle');
+        const searchInput = document.getElementById('searchInput');
+        const listContainer = document.getElementById('list-container');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const contentViewer = document.getElementById('content-viewer');
+        const termTitle = document.getElementById('term-title');
+        const termDefinition = document.getElementById('term-definition');
+        const headerTitle = document.getElementById('header-glossar-title');
+        const fileInput = document.getElementById('jsonFileInput');
+        const headerFileInput = document.getElementById('headerJsonFileInput');
+        const dropzone = document.getElementById('dropzone');
+        const pasteTextarea = document.getElementById('pasteTextarea');
+        const pasteSubmitBtn = document.getElementById('pasteSubmitBtn');
+        const pasteClipboardBtn = document.getElementById('pasteClipboardBtn');
+        const takeawayBtn = document.getElementById('takeawayBtn');
+        const helpBtn = document.getElementById('helpBtn');
+        const helpModal = document.getElementById('helpModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const closeModalBtnSecondary = document.getElementById('closeModalBtnSecondary');
+        const copyModalBtn = document.getElementById('copyModalBtn');
+        const promptTemplate = document.getElementById('promptTemplate');
+
+        // Init LocalStorage
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedData = localStorage.getItem('glossary_data');
+            const savedTitle = localStorage.getItem('glossary_title');
             if (savedData) {
                 try {
-                    glossarData = JSON.parse(savedData);
-                    initGlossarUI(savedFilename);
+                    glossaryData = JSON.parse(savedData);
+                    currentGlossaryTitle = savedTitle || "Glossar App";
+                    updateGlossaryUI();
                 } catch (e) {
-                    console.error("Fehler beim Laden des gecachten Glossars:", e);
+                    console.error("Fehler beim Laden aus LocalStorage", e);
                 }
             }
-        }
+        });
 
-        function initGlossarUI(filename) {
-            searchInput.disabled = false;
-            detailCard.style.display = 'block';
-            if (filename) {
-                pageTitle.textContent = "Applied AI Agentic Glossar - " + filename;
-                filenameText.textContent = filename;
-                filenameDisplay.style.display = 'flex';
+        // Navigation Toggle
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.add('open');
+            drawerBackdrop.classList.add('active');
+        });
+
+        drawerBackdrop.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            drawerBackdrop.classList.remove('active');
+        });
+
+        // Modal Logic
+        helpBtn.addEventListener('click', () => helpModal.classList.add('active'));
+        const hideModal = () => helpModal.classList.remove('active');
+        closeModalBtn.addEventListener('click', hideModal);
+        closeModalBtnSecondary.addEventListener('click', hideModal);
+        helpModal.addEventListener('click', (e) => {
+            if (e.target === helpModal) hideModal();
+        });
+
+        copyModalBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(promptTemplate.innerText).then(() => {
+                const origText = copyModalBtn.innerHTML;
+                copyModalBtn.innerHTML = '<span style="display: inline-flex; align-items: center; gap: 4px;"><span class="material-icons-round" style="font-size:18px;">check</span><span>Kopiert!</span></span>';
+                setTimeout(() => copyModalBtn.innerHTML = origText, 2000);
+            });
+        });
+
+        // Paste Clipboard Action
+        pasteClipboardBtn.addEventListener('click', async () => {
+            try {
+                const text = await navigator.clipboard.readText();
+                pasteTextarea.value = text;
+            } catch (err) {
+                alert("Zwischenablage konnte nicht gelesen werden. Bitte manuell einfügen.");
             }
-            renderList();
-        }
-
-        dropZone.addEventListener('click', () => fileInput.click());
-        dropZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            dropZone.classList.add('dragover');
-        });
-        dropZone.addEventListener('dragleave', () => {
-            dropZone.classList.remove('dragover');
-        });
-        dropZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dropZone.classList.remove('dragover');
-            const file = e.dataTransfer.files[0];
-            if (file) handleFile(file);
-        });
-        fileInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (file) handleFile(file);
         });
 
-        function handleFile(file) {
+        // Submit Copied JSON
+        pasteSubmitBtn.addEventListener('click', () => {
+            const text = pasteTextarea.value.trim();
+            if (!text) return;
+            try {
+                const parsed = JSON.parse(text);
+                const name = prompt("Bitte geben Sie einen Namen für dieses Glossar ein:", "Mein Glossar");
+                currentGlossaryTitle = name && name.trim() ? name.trim() : "Glossar App";
+                glossaryData = parsed;
+                
+                localStorage.setItem('glossary_data', JSON.stringify(glossaryData));
+                localStorage.setItem('glossary_title', currentGlossaryTitle);
+                
+                updateGlossaryUI();
+            } catch (e) {
+                alert("Ungültiges JSON-Format. Bitte prüfen Sie Ihre Eingabe.");
+            }
+        });
+
+        // File Uploads
+        const handleFiles = (files) => {
+            if (files.length === 0) return;
+            const file = files[0];
             const reader = new FileReader();
-            reader.onload = (evt) => {
+            reader.onload = (e) => {
                 try {
-                    const rawResult = evt.target.result;
-                    glossarData = JSON.parse(rawResult);
-                    localStorage.setItem('last_glossar_json', rawResult);
-                    localStorage.setItem('last_glossar_filename', file.name);
-                    initGlossarUI(file.name);
+                    const parsed = JSON.parse(e.target.result);
+                    currentGlossaryTitle = file.name.replace('.json', '');
+                    glossaryData = parsed;
+                    
+                    localStorage.setItem('glossary_data', JSON.stringify(glossaryData));
+                    localStorage.setItem('glossary_title', currentGlossaryTitle);
+                    
+                    updateGlossaryUI();
                 } catch (err) {
-                    alert("Fehler beim Parsen der JSON-Datei.");
-                    console.error(err);
+                    alert("Fehler beim Parsen des JSON-Dokuments.");
                 }
             };
             reader.readAsText(file);
-        }
+        };
 
-        function selectTerm(term) {
-            const items = document.querySelectorAll('.term-item');
-            let targetElement = null;
-            items.forEach(el => {
-                if (el.dataset.term === term) {
-                    el.classList.add('active');
-                    targetElement = el;
-                } else {
-                    el.classList.remove('active');
-                }
+        fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+        headerFileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+        // Drag and Drop
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('dragover');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        // Build and Update Glossar UI
+        const updateGlossaryUI = () => {
+            headerTitle.textContent = currentGlossaryTitle;
+            document.getElementById('page-title').textContent = `${currentGlossaryTitle} - Interaktives Glossar`;
+            welcomeScreen.style.display = 'none';
+            contentViewer.style.display = 'flex';
+            renderList("");
+        };
+
+        // Simple Markdown Parser
+        const parseMarkdown = (text) => {
+            if (!text) return "";
+            let html = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+
+            // Bold
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            // Italic
+            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            // Inline Code
+            html = html.replace(/`(.*?)`/g, '<code>$1</code>');
+            // Bullet list items
+            html = html.replace(/^-\s+(.*?)$/gm, '<li>$1</li>');
+            // Wrap adjacent li elements
+            html = html.replace(/(<li>.*?<\/li>)/sg, '<ul>$1</ul>');
+            // Clean up list formatting issues
+            html = html.replace(/<\/ul>\s*<ul>/g, '');
+
+            // Cross-linking hashtags #TermName
+            const keys = Object.keys(glossaryData).sort((a,b) => b.length - a.length);
+            keys.forEach(k => {
+                const regex = new RegExp(`#(${k})`, 'gi');
+                html = html.replace(regex, `<span class="internal-tag-link" onclick="navigateToTerm('$1')">$1</span>`);
             });
-            detailTitle.textContent = term;
-            detailDescription.innerHTML = formatMarkdown(glossarData[term] || '');
-            bindActionListeners();
-            if (targetElement) {
-                targetElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            // Convert newlines
+            html = html.replace(/\n/g, '<br>');
+            return html;
+        };
+
+        // Navigation to terms
+        window.navigateToTerm = (term) => {
+            const exactKey = Object.keys(glossaryData).find(k => k.toLowerCase() === term.toLowerCase());
+            if (exactKey) {
+                termTitle.textContent = exactKey;
+                termDefinition.innerHTML = parseMarkdown(glossaryData[exactKey]);
+                
+                // Highlight Active item
+                document.querySelectorAll('.list-item').forEach(el => {
+                    if (el.dataset.key === exactKey) el.classList.add('active');
+                    else el.classList.remove('active');
+                });
+
+                // Close Drawer on mobile
+                sidebar.classList.remove('open');
+                drawerBackdrop.classList.remove('active');
             }
-        }
+        };
 
-        function renderList(filter = '') {
-            termList.innerHTML = '';
-            const query = filter.toLowerCase();
-            Object.keys(glossarData).forEach(term => {
-                if (term.toLowerCase().includes(query)) {
-                    const div = document.createElement('div');
-                    div.className = 'term-item';
-                    div.dataset.term = term;
-                    const titleSpan = document.createElement('span');
-                    titleSpan.className = 'term-title';
-                    titleSpan.textContent = term;
-                    const subtextSpan = document.createElement('span');
-                    subtextSpan.className = 'term-subtext';
-                    subtextSpan.textContent = getPlainTextPreview(glossarData[term]);
-                    div.appendChild(titleSpan);
-                    div.appendChild(subtextSpan);
-                    div.onclick = () => selectTerm(term);
-                    termList.appendChild(div);
-                }
+        // Render Left Sidebar List
+        const renderList = (filter) => {
+            listContainer.innerHTML = "";
+            const sortedKeys = Object.keys(glossaryData).sort((a, b) => a.localeCompare(b));
+            const filtered = sortedKeys.filter(k => k.toLowerCase().includes(filter.toLowerCase()));
+
+            filtered.forEach(k => {
+                const item = document.createElement('div');
+                item.className = 'list-item';
+                item.dataset.key = k;
+                item.innerHTML = `<span>${k}</span><span class="material-icons-round" style="font-size:16px;">chevron_right</span>`;
+                item.addEventListener('click', () => navigateToTerm(k));
+                listContainer.appendChild(item);
             });
-        }
+        };
 
-        function getPlainTextPreview(text) {
-            if (!text) return "";
-            return text.replace(/\*\*/g, "").replace(/\*/g, "").replace(/`/g, "").substring(0, 60) + "...";
-        }
+        searchInput.addEventListener('input', (e) => renderList(e.target.value));
 
-        function formatMarkdown(text) {
-            if (!text) return "";
-            let lines = text.split('\n');
-            let htmlResult = [];
-            let inList = false;
-            lines.forEach(line => {
-                let trimmed = line.trim();
-                if (trimmed.startsWith('* ') || trimmed.startsWith('- ')) {
-                    if (!inList) {
-                        htmlResult.push('<ul>');
-                        inList = true;
-                    }
-                    htmlResult.push('<li>' + inlineMarkdown(trimmed.substring(2)) + '</li>');
-                } else {
-                    if (inList) {
-                        htmlResult.push('</ul>');
-                        inList = false;
-                    }
-                    if (trimmed.length > 0) {
-                        htmlResult.push('<p>' + inlineMarkdown(line) + '</p>');
-                    }
-                }
-            });
-            if (inList) htmlResult.push('</ul>');
-            return htmlResult.join('');
-        }
+        // Export App with Built-In Data (Takeaway)
+        takeawayBtn.addEventListener('click', () => {
+            if (Object.keys(glossaryData).length === 0) {
+                alert("Bitte laden Sie zuerst ein Glossar, um es exportieren zu können.");
+                return;
+            }
 
-        function inlineMarkdown(text) {
-            let result = text;
-            // Ersetzt Markdown-Links durch externe Links mit target="_blank"
-            result = result.replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
-            result = result.replace(/`([^`]+)`/g, '<code>$1</code>');
-            result = result.replace(/\*\*([^\*]+)\*\*/g, '<strong>$1</strong>');
-            result = result.replace(/\*([^\*]+)\*/g, '<em>$1</em>');
-            // Interne Hashtag-Links zu spans umbauen
-            result = result.replace(/#([a-zA-Z0-9\-]+)/g, '<span class="internal-tag-link" data-target="$1">#$1</span>');
-            return result;
-        }
+            const escapedData = JSON.stringify(glossaryData).replace(/</g, '\\u003c');
+            const updatedAppHtml = document.documentElement.outerHTML
+                .replace(/let glossaryData = \{\};/, `let glossaryData = ${escapedData};`)
+                .replace(/let currentGlossaryTitle = "Glossar App";/, `let currentGlossaryTitle = "${currentGlossaryTitle}";`);
 
-        function bindActionListeners() {
-            document.querySelectorAll('.internal-tag-link').forEach(el => {
-                el.onclick = (e) => {
-                    e.preventDefault();
-                    const target = el.getAttribute('data-target');
-                    // Finde passenden Key im Glossar (Case-insensitive Vergleich)
-                    const matchingKey = Object.keys(glossarData).find(k => k.toLowerCase() === target.toLowerCase());
-                    if (matchingKey) {
-                        selectTerm(matchingKey);
-                    }
-                };
-            });
-            // Verhindere, dass externe Links im IFrame scheitern
-            document.querySelectorAll('.content-text a').forEach(el => {
-                el.setAttribute('target', '_blank');
-            });
-        }
-
-        searchInput.addEventListener('input', e => renderList(e.target.value));
-        window.onload = loadFromStorage;
+            const blob = new Blob(["<!DOCTYPE html>\n" + updatedAppHtml], { type: "text/html;charset=utf-8" });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${currentGlossaryTitle.toLowerCase().replace(/\s+/g, '_')}_takeaway.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        });
     </script>
 </body>
 </html>
