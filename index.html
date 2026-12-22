@@ -759,8 +759,8 @@ Beispiel:
 
         // Init LocalStorage
         window.addEventListener('DOMContentLoaded', () => {
-            const savedData = localStorage.getItem('glossary_data');
-            const savedTitle = localStorage.getItem('glossary_title');
+            const savedData = null;//localStorage.getItem('glossary_data');
+            const savedTitle = null;//localStorage.getItem('glossary_title');
             if (savedData) {
                 try {
                     glossaryData = JSON.parse(savedData);
