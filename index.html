@@ -769,8 +769,10 @@ Beispiel:
                 } catch (e) {
                     console.error("Fehler beim Laden aus LocalStorage", e);
                 }
+            }            
+            if(glossaryData && Object.keys(glossaryData).length > 0) {
+                updateGlossaryUI();
             }
-            updateGlossaryUI();
         });
 
         // Navigation Toggle
